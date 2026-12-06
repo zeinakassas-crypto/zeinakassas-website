@@ -1,28 +1,34 @@
 # Keeps the zk-shop Supabase project from being paused for inactivity
-# (the free plan pauses projects after ~7 days with no requests).
-# Runs every 3 days and makes one small database query through the public API.
+# (the free plan pauses projects after ~7 days without activity).
+# A read-only ping every 3 days was not enough (the project was paused on
+# 2026-12-06 anyway), so this now runs daily and writes to the database by
+# calling public.keepalive() (see supabase/migrations/20261206000000_keepalive.sql).
 name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: "17 6 */3 * *"
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping zk-shop database
+      - name: Write heartbeat to zk-shop database
         env:
           # Public publishable key, same one already in assets/shop/shop-config.js
           SUPABASE_URL: https://ejhecenengkfqidhzdhh.supabase.co
           SUPABASE_KEY: sb_publishable_-4iXE50xqHNdDDvfLZTlAQ_eGu8EQZG
         run: |
-          status=$(curl -s -o /dev/null -w "%{http_code}" \
-            "$SUPABASE_URL/rest/v1/orders?select=id&limit=1" \
-            -H "apikey: $SUPABASE_KEY")
-          echo "Supabase responded with HTTP $status"
-          if [ "$status" -ge 500 ] || [ "$status" = "000" ]; then
-            echo "::error::zk-shop Supabase did not respond. It may be paused; restore it at https://supabase.com/dashboard/project/ejhecenengkfqidhzdhh"
-            exit 1
-          fi
+          for attempt in 1 2 3; do
+            status=$(curl -s -o response.txt -w "%{http_code}" -X POST \
+              "$SUPABASE_URL/rest/v1/rpc/keepalive" \
+              -H "apikey: $SUPABASE_KEY" \
+              -H "Content-Type: application/json" \
+              -d '{}')
+            echo "Attempt $attempt: HTTP $status, response: $(cat response.txt)"
+            [ "$status" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::zk-shop heartbeat failed (HTTP $status). The project may be paused; restore it at https://supabase.com/dashboard/project/ejhecenengkfqidhzdhh"
+          exit 1
