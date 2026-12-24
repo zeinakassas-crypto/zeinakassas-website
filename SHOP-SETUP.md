@@ -38,6 +38,7 @@ Printed copy only:                         - type the printing + shipping fee
 
 | File | What it is |
 |---|---|
+| `index.html`, `ar.html` | Home page, English and Arabic |
 | `eat-well.html` | Product page + checkout (English, plus Arabic via `?lang=ar`) |
 | `order.html` | Customer's order status + download page |
 | `admin.html` | Your dashboard (log in, review receipts, confirm payment) |
@@ -119,5 +120,17 @@ maximum number of uses and a last day → **Create code**. Use **Pause** / **Act
 
 ## Changing the price or offer later
 Supabase → Table Editor → `products` → edit `price_egp`, `offer_egp`, `offer_starts`, `offer_ends`.
-Also update the same numbers in `assets/shop/shop-config.js` and in the small script at the end of `index.html` / `ar.html`.
-They only control what the home-page teaser shows when the database can't be reached.
+The home page, the popup and the shop page all read the price from there. Also update the same numbers in
+`assets/shop/shop-config.js`: they are only shown when the database can't be reached.
+
+## Home page (`index.html` / `ar.html`)
+- Looks: `assets/site/site.css`. Behaviour: `assets/site/site.js`. Photos: `assets/site/`. Fonts: `assets/fonts/`.
+- **Coaching prices** are in `assets/site/site.js`, in the `PRICES` block (EGP and USD, for 1 and 3 months). The savings and the
+  "Find your plan" answer are worked out from them. Also change the number written in the two price cards in both HTML files,
+  which is what shows for a split second before the script runs.
+- Text changes go in both `index.html` (English) and `ar.html` (Arabic).
+
+## Keeping Supabase awake
+Free Supabase projects are paused after about a week without enough database activity. `.github/workflows/supabase-keepalive.yml`
+makes three database requests every 4 hours, and each visitor to the home page or shop page adds one. If it ever fails, GitHub marks
+the run red under **Actions → Supabase keep-alive**. Only a paid Supabase plan guarantees the project is never paused.
