@@ -181,7 +181,7 @@
     })(t0);
   }
   function renderPrices() {
-    $$('.p-card').forEach(function (card) {
+    $$('.p-card[data-plan]').forEach(function (card) {
       var p = PRICES[card.dataset.plan][currency];
       count($('.amount', card), p[months]);
       var per = months === 1 ? (AR ? 'شهر' : 'month') : (AR ? '3 شهور' : '3 months');
@@ -221,7 +221,7 @@
       injury: 'هنتمرن بأمان حوالين الإصابة. احكيلي عنها في المكالمة.',
       compete: 'هدفك المنافسة، وأنا كنت مكانك: نصف نهائي كروسفيت وبطولة إلفيت.'
     },
-    from: 'السعر: ', per: ' لـ 3 شهور', call: 'هنحدد السعر سوا في المكالمة المجانية.', prices: 'شوف الأسعار'
+    from: 'السعر: ', per: ' لـ 3 شهور', one: '10 حصص بـ 8,000 جنيه، أو 15 حصة بـ 10,500 جنيه', call: 'هنحدد السعر سوا في المكالمة المجانية.', prices: 'شوف الأسعار'
   } : {
     q2: 'How do you want to train?',
     ways: [['one', 'Face to face, coach beside me'], ['online', 'Anywhere, with a plan to follow'], ['food', 'I already train. Fix my food'], ['both', 'Training and food, together']],
@@ -237,7 +237,7 @@
       injury: 'We’ll train safely around the injury. Tell me about it on the call.',
       compete: 'You want to compete. I’ve been there: CrossFit Semifinals and an Elfit title.'
     },
-    from: 'Price: ', per: ' for 3 months', call: 'We’ll set the price together on the free call.', prices: 'See prices'
+    from: 'Price: ', per: ' for 3 months', one: '10 sessions for 8,000 EGP, or 15 for 10,500 EGP', call: 'We’ll set the price together on the free call.', prices: 'See prices'
   };
   var quiz = $('.quiz'), s1 = $('#q1'), s2 = $('#q2'), s3 = $('#q3'), again = $('.again'), goal = '', way = '';
   function go(step) {
@@ -248,8 +248,9 @@
   function renderAnswerPrice() {
     if (!way) return;
     var p = PRICES[way];
-    $('#ansPrice').textContent = p ? T.from + money(p[currency][3]) + T.per : T.call;
-    $('#ansMore').hidden = !p;
+    $('#ansPrice').textContent = p ? T.from + money(p[currency][3]) + T.per : way === 'one' ? T.one : T.call;
+    $('#ansMore').hidden = !p && way !== 'one';
+    $('#ansMore').href = way === 'one' ? '#prices-1on1' : '#prices';
   }
   $$('button', s1).forEach(function (b) {
     b.addEventListener('click', function () { goal = b.dataset.goal; go(s2); });
@@ -278,7 +279,7 @@
       clearTimeout(timer);
       var d = await res.json();
       if (d && d.success !== false && d.country_code && d.country_code !== 'EG') {
-        currency = 'USD'; $$('.amount').forEach(function (a) { delete a.dataset.v; }); renderPrices();
+        currency = 'USD'; $$('[data-plan] .amount').forEach(function (a) { delete a.dataset.v; }); renderPrices();
       }
     } catch (e) { /* no confident answer: stay on EGP */ }
   })();

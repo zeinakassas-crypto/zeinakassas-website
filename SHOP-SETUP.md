@@ -128,6 +128,8 @@ The home page, the popup and the shop page all read the price from there. Also u
 - **Coaching prices** are in `assets/site/site.js`, in the `PRICES` block (EGP and USD, for 1 and 3 months). The savings and the
   "Find your plan" answer are worked out from them. Also change the number written in the two price cards in both HTML files,
   which is what shows for a split second before the script runs.
+- **1:1 packages** (10 and 15 sessions) are written directly in the price cards of both HTML files, and once per language in
+  `assets/site/site.js` (search for `one:`) for the "Find your plan" answer.
 - Text changes go in both `index.html` (English) and `ar.html` (Arabic).
 
 ## Keeping Supabase awake
