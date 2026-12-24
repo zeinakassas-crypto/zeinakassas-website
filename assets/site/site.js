@@ -165,7 +165,7 @@
   var months = 3, currency = 'EGP';
   var PRICES = {
     online: { EGP: { 1: 4000, 3: 10500 }, USD: { 1: 150, 3: 350 } },
-    both: { EGP: { 1: 6500, 3: 17500 }, USD: { 1: 250, 3: 600 } },
+    both: { EGP: { 1: 5500, 3: 15000 }, USD: { 1: 195, 3: 525 } },
     food: { EGP: { 1: 2000 }, USD: { 1: 65 } }   // monthly only
   };
   function money(n) { return currency === 'USD' ? '\u2066$' + num(n) + '\u2069' : num(n) + (AR ? ' جنيه' : ' EGP'); }
